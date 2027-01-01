@@ -32,8 +32,11 @@ def check_address(address):
 def arguments(binary, pool, wallet, worker, mode, threads, devices):
     if not Path(binary).is_absolute():
         raise ValueError("Select the numen-miner executable.")
-    if not re.fullmatch(r"stratum\+ssl://[A-Za-z0-9.-]+:[0-9]{1,5}", pool) or not 1 <= int(pool.rsplit(":", 1)[1]) <= 65535:
-        raise ValueError("Use a TLS pool URL including the port.")
+    local = re.fullmatch(r"stratum\+tcp://127\.0\.0\.1:([1-9][0-9]{3,4})", pool)
+    if local and 1024 <= int(local[1]) <= 65535:
+        pass  # Local connector only. Remote pool traffic must use TLS.
+    elif not re.fullmatch(r"stratum\+ssl://[A-Za-z0-9.-]+:[0-9]{1,5}", pool) or not 1 <= int(pool.rsplit(":", 1)[1]) <= 65535:
+        raise ValueError("Use a TLS pool URL or your local connector URL.")
     if not check_address(wallet):
         raise ValueError("Check your public Numen address and checksum.")
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", worker):
@@ -115,6 +118,7 @@ class Miner(Gtk.Window):
                 self.worker.get_text().strip(), self.mode.get_active_text(),
                 self.threads.get_value_as_int(), self.devices.get_text().strip())
             env = {k: v for k, v in os.environ.items() if not k.startswith("NUMEN_MINER_")}
+            env["RUST_LOG"] = "info"  # Keep job and share messages visible in the GUI.
             self.proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                          stdin=subprocess.DEVNULL, text=True, errors="replace", env=env)
         except (ValueError, OSError) as err:
