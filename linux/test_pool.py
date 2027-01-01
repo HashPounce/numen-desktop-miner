@@ -16,7 +16,11 @@ class PoolTest(unittest.TestCase):
             self.assertEqual('--no-gpu' in args, mode == 'CPU')
             self.assertEqual('--cpu' in args, mode != 'GPU')
             self.assertEqual('--devices' in args, mode != 'CPU')
+        local = "stratum+tcp://127.0.0.1:19876"
+        self.assertIn(local, arguments("/mock", local, ZERO, "w", "CPU", 1, ""))
         for url, wallet, worker, gpu in [
+            ('stratum+tcp://pool.example:4444', ZERO, 'w', '0'),
+            ('stratum+tcp://127.0.0.1:65536', ZERO, 'w', '0'),
             ('http://bad', ZERO, 'w', '0'), (URL, ZERO[:-1]+'x', 'w', '0'),
             (URL, ZERO, 'bad worker', '0'), (URL, ZERO, 'w', '0;exit')]:
             with self.assertRaises(ValueError):
