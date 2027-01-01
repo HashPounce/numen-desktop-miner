@@ -1,5 +1,7 @@
 # Numen Desktop Miner v2.0
 
+[Linux pool GUI preview](linux/README.md) · Independent GTK frontend for the official CLI.
+
 Official open-source desktop mining application for Numen Network, designed for Windows x64.
 
 Mine with your CPU, GPU, or both. Run Solo and Pool mining simultaneously, dynamically allocate your GPU hashrate, and manage your hardware with advanced thermal protection and adaptive frequency control.
